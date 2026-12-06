@@ -32,7 +32,23 @@ Change the hours a day or the playback speed and the plan re-packs instantly.
 
 ## Install
 
-In Claude Code, add this repository as a plugin marketplace, then install the plugin:
+Pick whichever way matches how you use Claude. All of them install the same skill.
+
+### In the Claude desktop app
+
+1. Open **Settings**, then **Plugins**.
+2. Click **Add** at the top right, choose the option to add a marketplace, and enter:
+
+   ```
+   ayush17me/playlist-roadmap
+   ```
+
+3. Find **playlist-roadmap-creator** in the list and install it.
+4. Start a new session in the **Code** tab so it picks up the skill.
+
+### In Claude Code in a terminal
+
+Add this repository as a plugin marketplace, then install the plugin:
 
 ```
 /plugin marketplace add ayush17me/playlist-roadmap
