@@ -1,0 +1,19 @@
+{
+  "name": "playlist-roadmap",
+  "owner": {
+    "name": "Ayush Mishra"
+  },
+  "metadata": {
+    "description": "Turn a YouTube playlist into a study roadmap page with phases, practice tasks and a day-by-day plan."
+  },
+  "plugins": [
+    {
+      "name": "playlist-roadmap-creator",
+      "source": "./plugins/playlist-roadmap-creator",
+      "description": "Turn any YouTube playlist link into a study roadmap: phases, a practice task per video, a day-by-day plan, progress and a finish date.",
+      "version": "3.0.0",
+      "category": "productivity",
+      "keywords": ["youtube", "playlist", "study", "roadmap", "learning"]
+    }
+  ]
+}

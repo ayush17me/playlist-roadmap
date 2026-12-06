@@ -1,0 +1,12 @@
+{
+  "name": "playlist-roadmap-creator",
+  "description": "Turn any YouTube playlist link into a study roadmap: phases, a practice task per video, a day-by-day plan, progress and a finish date.",
+  "version": "3.0.0",
+  "author": {
+    "name": "Ayush Mishra"
+  },
+  "homepage": "https://github.com/ayush17me/playlist-roadmap",
+  "repository": "https://github.com/ayush17me/playlist-roadmap",
+  "license": "MIT",
+  "keywords": ["youtube", "playlist", "study", "roadmap", "learning"]
+}
