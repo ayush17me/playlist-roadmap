@@ -42,7 +42,8 @@ h1 .days-n{font-variant-numeric:tabular-nums;color:var(--pen)}
 .sub{margin:6px 0 0;max-width:100%;text-wrap:balance;color:var(--mut);font-size:18px}
 
 /* phase bar: width = real time each phase takes */
-.route{margin:16px 0 0}
+.route{padding:0 14px 12px}
+#intro-panel .tips{margin:0;padding:0 14px 16px}
 .strip{display:flex;gap:3px;height:36px;border-radius:10px;overflow:hidden;background:var(--line)}
 .seg{position:relative;flex:1 1 0;min-width:6px;background:var(--seg);text-decoration:none;display:flex;align-items:flex-start;padding:7px 0 0 8px;font:700 14px/1 var(--display);color:var(--mut);overflow:hidden;transition:background .25s}
 .seg .bar{position:absolute;left:0;bottom:0;height:7px;background:var(--pen);width:0;transition:width .4s ease}
@@ -175,6 +176,40 @@ h1 .days-n{font-variant-numeric:tabular-nums;color:var(--pen)}
 .foot li{margin:6px 0}
 
 .ph:first-child{padding-top:12px}
+.study{margin-top:14px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;font-size:15px}
+.study summary{cursor:pointer;font:bold 19px/1.5 var(--display);padding:10px 14px}
+#streak{display:inline-flex;gap:4px 16px;flex-wrap:wrap;float:right;font:600 15px/1.8 var(--body);color:var(--mut)}
+#streak b{color:var(--pen)}
+.calendar-body{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:22px;padding:12px 16px}
+.month-nav{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.month-nav strong{flex:1;font-size:16px}
+.month-nav button,.dates button{background:transparent;border:1px solid var(--line);border-radius:7px;min-height:32px;padding:0 8px}
+.month-nav button[data-shift]:not([data-shift="0"]){font-size:22px;min-width:34px;line-height:1}
+.dates{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-variant-numeric:tabular-nums}
+.dates span{color:var(--mut);font-size:13px}
+.dates button{border-color:transparent;position:relative;padding:0}
+.dates .planned,.key .planned{color:var(--pen);background:var(--pen-soft);border-color:var(--pen)}
+.dates .studied,.key .studied{color:var(--paper);background:var(--pen);font-weight:700}
+.dates .target:after{content:"★";position:absolute;right:1px;top:0;font-size:11px;line-height:1}
+.dates [aria-current]{text-decoration:underline;text-underline-offset:3px;font-weight:bold}
+.dates [aria-pressed=true],.dates button:hover,.month-nav button:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.date-info{border-left:1px solid var(--line);padding-left:20px}
+.key{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:19px;height:19px;border:1px solid transparent;border-radius:5px}
+#jumpFinish{font-weight:600;font-size:14px;color:var(--pen);border:1px solid var(--line);border-radius:8px;background:var(--paper);min-height:34px;padding:4px 9px}
+#jumpFinish:hover{text-decoration:underline}
+#jumpFinish[hidden]{display:none}
+#study .date-info .hint{margin:6px 0 0}
+.date-info h3{margin:8px 0 2px;font-size:20px}
+.date-info p{margin:8px 0 0;color:var(--mut);font-size:14px;line-height:1.4}
+#agenda ul{margin:4px 0;padding-left:18px;max-height:128px;overflow:auto}
+#logDay{margin-top:7px;min-height:36px}
+@media(max-width:760px){
+ #streak{float:none;display:flex;gap:2px 10px;font-size:14px}
+ .calendar-body{grid-template-columns:1fr;gap:10px;padding:10px}
+ .date-info{padding:8px 0 0;border:0;border-top:1px solid var(--line)}
+}
 </style>
 </head>
 <body>
@@ -183,19 +218,44 @@ h1 .days-n{font-variant-numeric:tabular-nums;color:var(--pen)}
   <p class="src" id="by"></p>
   <h1 id="h1"></h1>
   <p class="sub" id="sub"></p>
+  <details class="study" id="intro-panel">
+   <summary id="tips-h">Before you start</summary>
+   <div class="tips" id="how"></div>
+  </details>
+  <details class="study" id="phase-panel">
+   <summary>Phase overview</summary>
   <nav class="route" aria-label="Phases">
    <div class="strip" id="strip"></div>
    <ol class="legend" id="legend"></ol>
   </nav>
+  </details>
   <p class="status" id="status" aria-live="polite"></p>
   <div class="next" id="next"></div>
+  <details class="study" id="study">
+   <summary>Study calendar <span id="streak" aria-live="polite"></span></summary>
+   <div class="calendar-body">
+    <div>
+     <div class="month-nav"><button data-shift="-1" aria-label="Previous month">‹</button><strong id="month"></strong><button data-shift="0">Today</button><button data-shift="1" aria-label="Next month">›</button></div>
+     <div class="dates" id="dates" aria-labelledby="month"></div>
+    </div>
+    <div class="date-info">
+     <div class="key"><span><i class="studied" aria-hidden="true"></i>You studied</span><span><i class="planned" aria-hidden="true"></i>Study planned</span><button id="jumpFinish" type="button"></button></div>
+     <p class="hint">Select a date to see its details. The outlined date is selected.</p>
+     <h3 id="chosen"></h3>
+     <div id="agenda" aria-live="polite"></div>
+     <button id="logDay" class="ghost"></button>
+     <p>Check off a lesson or task to log today. Logging a date manually counts toward your streak and leaves your checklist unchanged.</p>
+    </div>
+   </div>
+  </details>
+
  </div>
 </header>
 
 <section class="sec" aria-labelledby="plan-h">
  <div class="wrap">
   <h2 id="plan-h">Your day-by-day plan</h2>
-  <p class="lede">Each day packs videos and their practice into the time you can give. Change either setting and the plan re-packs.</p>
+  <p class="lede">Today advances at local midnight. Finishing early leaves future days in place. Use “Set as today” to shift the schedule. Skip removes a video and its tasks and may bring the finish date forward. Restore adds them back. Leaving a video unchecked keeps it pending. Pace and time edits also recalculate the plan.</p>
   <div class="ctl">
    <fieldset><legend>Hours a day</legend><div class="seggrp" id="hrs"></div></fieldset>
    <fieldset><legend>Playback speed</legend><div class="seggrp" id="spd"></div></fieldset>
@@ -206,13 +266,6 @@ h1 .days-n{font-variant-numeric:tabular-nums;color:var(--pen)}
  </div>
 </section>
 
-<section class="sec" id="how-band" aria-labelledby="tips-h" hidden>
- <div class="wrap">
-  <h2 id="tips-h">Before you start</h2>
-  <div class="tips" id="how"></div>
- </div>
-</section>
-
 <main class="sec" aria-labelledby="ph-h">
  <div class="wrap">
   <h2 id="ph-h">Every video, by phase</h2>
@@ -220,7 +273,7 @@ h1 .days-n{font-variant-numeric:tabular-nums;color:var(--pen)}
    <label><input type="checkbox" class="box" id="hide"> Hide watched videos</label>
    <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="ghost" id="reset">Reset progress</button>
-    <div class="ask" id="ask"><span>Clear every tick?</span><button class="danger" id="yes">Clear progress</button><button class="ghost" id="no">Keep it</button></div>
+    <div class="ask" id="ask"><span>Clear all checkmarks and study history?</span><button class="danger" id="yes">Clear progress</button><button class="ghost" id="no">Keep it</button></div>
    </div>
   </div>
   <div id="phases"></div>
@@ -261,7 +314,12 @@ document.getElementById('by').innerHTML='From <a href="'+esc(D.playlist.url)+'" 
 document.getElementById('note').textContent=hasTasks
  ?'Practice tasks and their minutes are suggestions, not part of the playlist. Edit the minutes on any task below and the plan re-packs. Skip a video you don’t need and it leaves the plan along with its tasks. Ticks, edits and skips are saved in this browser.'
  :'Skip a video you don’t need and it leaves the plan. Ticks and skips are saved in this browser.';
-if(D.tips&&D.tips.length){document.getElementById('how-band').hidden=false;document.getElementById('how').innerHTML=D.tips.map(function(t){return '<div><h3>'+esc(t.title)+'</h3><p>'+esc(t.text)+'</p></div>'}).join('')}
+const introCards=D.tips&&D.tips.length?D.tips.slice():[
+ {title:'What you’ll learn',text:D.headline+'. Start with '+P[0].n+'.'},
+ {title:'Where to start',text:'Open the phase overview to see the whole plan, then try the first lesson on today’s card.'}
+];
+if(introCards.length===2)introCards.push({title:'Track your progress',text:'Choose your daily hours and tick off lessons as you go. Finishing early keeps tomorrow’s plan in place. This browser saves your progress.'});
+document.getElementById('how').innerHTML=introCards.map(function(t){return '<div><h3>'+esc(t.title)+'</h3><p>'+esc(t.text)+'</p></div>'}).join('');
 document.getElementById('after').innerHTML=(D.after||[]).concat(D.notes||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join('');
 
 var HRS=[1,2,3,4,5,6],SPD=[1,1.25,1.5,1.75,2];
@@ -295,6 +353,109 @@ function plan(){var budget=pace.h*3600,days=[],cur=[],t=0;
  all.filter(function(u){return !SK[u.id]}).forEach(function(u){var w=u.d/pace.s+u.pm;if(cur.length&&t+w>budget*1.1){days.push({u:cur,t:t});cur=[];t=0}cur.push(Object.assign({w:w},u));t+=w});
  if(cur.length)days.push({u:cur,t:t});return days}
 
+// Store local calendar dates independently from pace and checklist state.
+var studyKey=KEY+'-activity',activity=load(studyKey,{}),study=document.getElementById('study');
+function localDay(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function atNoon(day){return new Date(day+'T12:00:00')}
+function offset(day,n){let d=atNoon(day);d.setDate(d.getDate()+n);return localDay(d)}
+function streakStats(log,now){
+ const dates=Object.keys(log).filter(d=>d<=now && log[d].length).sort();
+ let previous,run=0,best=0;
+ for(const day of dates){
+   run=previous && offset(previous,1)===day?run+1:1;
+   best=Math.max(run,best);previous=day;
+ }
+ return {current:previous>=offset(now,-1)?run:0,best,count:dates.length};
+}
+function recordStudy(key,checked,end){
+ const day=localDay(),entries=new Set(activity[day]||[]);
+ if(checked)entries.add(key+'@'+end);
+ else for(const entry of entries){
+   const [id,stop]=entry.split('@');
+   if(id===key && Number(stop)>=end)entries.delete(entry);
+ }
+ if(entries.size)activity[day]=Array.from(entries);else delete activity[day];
+ put(studyKey,activity);
+}
+let actual=localDay(),selected=actual,schedule=[],pointer=0;
+const calEl=id=>document.getElementById(id);
+function rememberPanel(panel,key){
+ key+='-v2';
+ panel.open=load(key,'closed')==='open';
+ panel.addEventListener('toggle',()=>put(key,panel.open?'open':'closed'));
+}
+rememberPanel(study,studyKey+'-view');
+rememberPanel(calEl('phase-panel'),KEY+'-phase-view');
+rememberPanel(calEl('intro-panel'),KEY+'-intro-view');
+// Pin the plan to calendar dates independently of completion and streaks.
+const startKey=KEY+'-start-date';
+let startDate=load(startKey,null);
+function setToday(n){
+ startDate=offset(localDay(),1-n);
+ put(startKey,startDate);
+ selected=localDay();
+}
+function dayNumber(date){
+ return Math.round((atNoon(date)-atNoon(startDate))/86400000)+1;
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-set-day]');
+ if(!button)return;
+ setToday(Number(button.dataset.setDay));
+ render();
+});
+function drawCalendar(days=schedule,next=pointer){
+ schedule=days;pointer=next;
+ const now=localDay(),stats=streakStats(activity,now);
+ const dayCount=n=>n+(n===1?' day':' days');
+ calEl('streak').innerHTML='<b>Streak · '+dayCount(stats.current)+'</b><span>Best · '+dayCount(stats.best)+'</span><span>Studied · '+dayCount(stats.count)+'</span>';
+ const first=atNoon(selected);first.setDate(1);
+ const last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+ const target=days.length?offset(startDate,days.length-1):'';
+ const indexFor=day=>day>=startDate && day<=target ? dayNumber(day)-1:-1;
+ const dateTitle=day=>atNoon(day).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+ const jump=calEl('jumpFinish');
+ jump.hidden=!target;
+ jump.textContent=target?'★ Target finish · '+dateTitle(target)+' →':'';
+ jump.title='Go to your estimated finish date';
+ calEl('month').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let cells=['Mo','Tu','We','Th','Fr','Sa','Su'].map(w=>'<span>'+w+'</span>').join('');
+ cells+='<span></span>'.repeat((first.getDay()+6)%7);
+ for(let i=1;i<=last;i++){
+   const day=offset(localDay(first),i-1),idx=indexFor(day),done=!!activity[day],finish=day===target;
+   const title=dateTitle(day)+(done?', studied':'')+(idx>=0?', day '+(idx+1):'')+(finish?', target finish':'');
+   cells+='<button data-date="'+day+'" class="'+(done?'studied':idx>=0?'planned':'')+(finish?' target':'')+'" aria-pressed="'+(day===selected)+'" '+(day===now?'aria-current="date" ':'')+'aria-label="'+esc(title)+'" title="'+esc(title)+'">'+i+'</button>';
+ }
+ calEl('dates').innerHTML=cells;
+ const idx=indexFor(selected),logged=!!activity[selected],d=days[idx];
+ calEl('chosen').textContent=(selected===now?'Today · ':'')+dateTitle(selected)+(selected===target?' · ★ Final study day':'');
+ calEl('agenda').innerHTML=(d?(d.u.every(u=>S[u.id])?'Videos complete · ':'Planned · ')+'Day '+(idx+1)+' of '+days.length+' · '+fmt(d.t)+'<ul>'+d.u.map(u=>'<li>'+(S[u.id]?'✓ ':'')+esc(u.label||u.short)+(u.range?' · '+esc(u.range):'')+'</li>').join('')+'</ul>':selected<now?(logged?'You studied on this date.':'No study logged for this date.'):'No study session planned');
+ calEl('logDay').hidden=selected>now;
+ calEl('logDay').textContent=logged?'Remove study date':'Log study day';
+}
+study.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='jumpFinish' && schedule.length)selected=offset(startDate,schedule.length-1);
+ else if(b.dataset.date)selected=b.dataset.date;
+ else if(b.dataset.shift!=null){
+   const shift=Number(b.dataset.shift),d=atNoon(selected);
+   d.setDate(1);d.setMonth(d.getMonth()+shift);
+   selected=shift?localDay(d):localDay();
+ }else if(b.id==='logDay' && selected<=localDay()){
+   if(activity[selected])delete activity[selected];else activity[selected]=['manual'];
+   put(studyKey,activity);
+ }else return;
+ drawCalendar();
+ if(b.dataset.date||b.id==='jumpFinish')calEl('dates').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+});
+function refreshDate(){
+ const now=localDay();if(now===actual)return;
+ if(selected===actual)selected=now;
+ actual=now;render();
+}
+setInterval(refreshDate,60000);
+document.addEventListener('visibilitychange',refreshDate);
+
 function render(){calc();var A=all.filter(function(u){return !SK[u.id]});
  document.querySelectorAll('.v').forEach(function(c){var x=!!SK[c.dataset.v],b=c.querySelector('.sk');c.classList.toggle('x',x);b.textContent=x?'Restore':'Skip'});
  document.querySelectorAll('input[data-v]').forEach(function(c){c.checked=!!S[c.dataset.v];c.closest('.v').classList.toggle('w',c.checked)});
@@ -311,12 +472,17 @@ function render(){calc();var A=all.filter(function(u){return !SK[u.id]});
  var watched=A.filter(function(v){return S[v.id]}),left=A.filter(function(v){return !S[v.id]}).reduce(function(a,v){return a+v.d/pace.s},0);
  var ap=probs.filter(function(c){return !SK[c.dataset.p.split(':')[0]]});var solved=ap.filter(function(c){return S[c.dataset.p]}).length;
  var nxt=A.find(function(v){return !S[v.id]});
- var today=nxt?dayOf[nxt.id]:0;
+ if(!startDate && N)setToday(nxt?dayOf[nxt.id]:N);
+ var today=N?dayNumber(localDay()):0;
+ const session=days[today-1];
+ const current=session && session.u.find(u=>!S[u.id]);
+ const pending=A.filter(u=>!S[u.id] && dayOf[u.id]<today).length;
+ drawCalendar(days,today);
  var fin='';if(nxt){var dt=new Date();dt.setDate(dt.getDate()+N-today);fin=dt.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}
 
  // phase bar: width follows the time each phase needs; inner bar shows watched share
  var pd=P.map(function(p,i){return all.filter(function(v){return v.p===i&&!SK[v.id]}).every(function(v){return S[v.id]})});
- var cur=nxt?nxt.p:-1;
+ var cur=current?current.p:session?-1:nxt?nxt.p:-1;
  P.forEach(function(p,i){var vs=all.filter(function(v){return v.p===i&&!SK[v.id]});
   var w=vs.reduce(function(a,v){return a+v.d/pace.s+v.pm},0),wd=vs.filter(function(v){return S[v.id]}).reduce(function(a,v){return a+v.d/pace.s+v.pm},0);
   var s=segs[i];s.style.flexGrow=Math.max(w,1);s.classList.toggle('done',pd[i]&&vs.length>0);s.classList.toggle('cur',i===cur);
@@ -327,21 +493,27 @@ function render(){calc();var A=all.filter(function(u){return !SK[u.id]});
  document.querySelectorAll('.ph').forEach(function(e,i){e.classList.toggle('done',pd[i]);e.classList.toggle('cur',i===cur)});
 
  document.getElementById('status').innerHTML=nxt
-  ?'You’ve watched <strong>'+watched.length+' of '+A.length+'</strong> videos'+(ap.length?' and done <strong>'+solved+' of '+ap.length+'</strong> practice tasks':'')+'. <strong>'+fmt(left)+'</strong> of video is left at '+pace.s+'×. You’re on <span class="mark"><strong>day '+today+' of '+N+'</strong></span>, on track to finish on <strong>'+fin+'</strong>.'
+  ?'You’ve watched <strong>'+watched.length+' of '+A.length+'</strong> videos'+(ap.length?' and done <strong>'+solved+' of '+ap.length+'</strong> practice tasks':'')+'. <strong>'+fmt(left)+'</strong> of video is left at '+pace.s+'×. '+(session?'Today is <span class="mark"><strong>day '+today+' of '+N+'</strong></span>. Target finish <strong>'+fin+'</strong>.':'The original schedule has ended.')+(pending?' '+pending+' earlier video'+(pending===1?' remains':'s remain')+' unfinished.':'')
   :'All <strong>'+A.length+'</strong> videos watched'+(ap.length?' and <strong>'+solved+' of '+ap.length+'</strong> practice tasks done':'')+'.';
 
  // day cards: a window around today unless the person asks for all of them
  var start=0,end=N;if(!showAll&&N>9){start=Math.max(0,Math.min((today||1)-2,N-9));end=start+9}
  document.getElementById('days').innerHTML=days.slice(start,end).map(function(d,k){var i=start+k,done=d.u.every(function(u){return S[u.id]}),wd=d.u.filter(function(u){return S[u.id]}).reduce(function(a,u){return a+u.w},0);
-  return '<article class="day'+(done?' done':'')+(i+1===today?' today':'')+'"><header><h3>'+(i+1===today?'<span class="mark">Today, day '+(i+1)+'</span>':'Day '+(i+1))+'</h3><span>'+fmt(d.t)+'</span></header><div class="fillbar" aria-hidden="true"><i style="width:'+Math.round(wd/d.t*100)+'%"></i></div><ul>'+d.u.map(function(u){return '<li class="'+(S[u.id]?'w':'')+'"><span>'+esc(u.short)+'</span><em>'+fmt(u.d/pace.s)+(u.pm?' + '+fmt(u.pm):'')+'</em></li>'}).join('')+'</ul></article>'}).join('');
+  return '<article class="day'+(done?' done':'')+(i+1===today?' today':'')+'"><header><h3>'+(i+1===today?'<span class="mark">Today, day '+(i+1)+'</span>':'Day '+(i+1))+'</h3><span>'+fmt(d.t)+'</span></header><div class="fillbar" aria-hidden="true"><i style="width:'+Math.round(wd/d.t*100)+'%"></i></div><ul>'+d.u.map(function(u){return '<li class="'+(S[u.id]?'w':'')+'"><span>'+esc(u.short)+'</span><em>'+fmt(u.d/pace.s)+(u.pm?' + '+fmt(u.pm):'')+'</em></li>'}).join('')+'</ul>'+(i+1===today?'':'<button class="sk" data-set-day="'+(i+1)+'" aria-label="Set day '+(i+1)+' as today">Set as today</button>')+'</article>'}).join('');
  var more=document.getElementById('more');more.hidden=N<=9;more.textContent=showAll?'Show days around today':'Show all '+N+' days';
 
- document.getElementById('next').innerHTML=nxt
-  ?'<div><small>Up next in phase '+(nxt.p+1)+', '+esc(P[nxt.p].n)+'</small><div class="t">'+esc(nxt.t)+'</div></div><div class="go"><span>'+fmt(nxt.d/pace.s)+' at '+pace.s+'×</span><a class="btn" href="'+yt(nxt.yid,nxt.ix)+'" target="_blank" rel="noopener">Watch on YouTube</a></div>'
+ const nextBox=document.getElementById('next');
+ if(nxt && session && !current){
+  nextBox.innerHTML='<div><small>Day '+today+' · Videos complete</small><div class="t">You’re done with today’s videos.</div></div>';
+ }else{
+ const pick=current||nxt;
+ nextBox.innerHTML=pick
+  ?'<div><small>'+(session?'Today':'Unfinished')+' · Phase '+(pick.p+1)+', '+esc(P[pick.p].n)+'</small><div class="t">'+esc(pick.t)+'</div></div><div class="go"><span>'+fmt(pick.d/pace.s)+' at '+pace.s+'×</span><a class="btn" href="'+yt(pick.yid,pick.ix)+'" target="_blank" rel="noopener">Watch on YouTube</a></div>'
   :'<div><small>Playlist finished</small><div class="t">'+esc(D.done||'Redo the hardest tasks from a blank file to make them stick.')+'</div></div>';
+ }
 }
 document.addEventListener('click',function(e){var b=e.target.closest('[data-h],[data-s]');if(!b)return;if(b.dataset.h)pace.h=+b.dataset.h;else pace.s=+b.dataset.s;put(KEY+'-pace',pace);render()});
-document.addEventListener('change',function(e){var t=e.target,k=t.dataset.v||t.dataset.p;if(!k)return;if(t.checked)S[k]=1;else delete S[k];save();render()});
+document.addEventListener('change',function(e){var t=e.target,k=t.dataset.v||t.dataset.p;if(!k)return;recordStudy(k,t.checked,0);if(t.checked)S[k]=1;else delete S[k];save();render()});
 document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.t)return;var n=parseInt(t.value,10);if(isNaN(n)||n<0||n>600){delete TM[t.dataset.t];t.value=t.dataset.def}else{TM[t.dataset.t]=n;t.value=n}saveTM();render()});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-sk]');if(!b)return;var k=b.dataset.sk;if(SK[k])delete SK[k];else SK[k]=1;saveSK();render()});
 document.getElementById('more').addEventListener('click',function(){showAll=!showAll;render()});
@@ -352,7 +524,7 @@ hide.addEventListener('change',function(){applyHide();try{localStorage.setItem(K
 var ask=document.getElementById('ask'),rb=document.getElementById('reset');
 rb.addEventListener('click',function(){ask.classList.add('on');rb.style.display='none';document.getElementById('no').focus()});
 document.getElementById('no').addEventListener('click',function(){ask.classList.remove('on');rb.style.display='';rb.focus()});
-document.getElementById('yes').addEventListener('click',function(){S={};save();render();ask.classList.remove('on');rb.style.display='';rb.focus()});
+document.getElementById('yes').addEventListener('click',function(){S={};setToday(1);activity={};put(studyKey,activity);save();render();ask.classList.remove('on');rb.style.display='';rb.focus()});
 applyHide();render();
 })();
 </script>

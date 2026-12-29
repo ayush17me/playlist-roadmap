@@ -51,7 +51,7 @@ In the same `phases.json`, add what turns a watch list into a study plan:
   - `takeaway`: one line on what the video teaches.
   - `tasks`: practice to do after watching, as `["task", minutes]`. Make them concrete: for DSA, the actual problem the video solves (with its LeetCode/GfG name and number); for a code-along course, the thing to build ("POST /create with a computed BMI"); for lectures, a question to answer or a small exercise. Typical minutes: 15 for a warm-up, 20–30 for a medium problem or small build, 35–40 for a hard problem or a deployment. Mark extras with "Stretch:". Tasks count toward the daily plan, so be realistic.
   For playlists up to ~60 videos, give every video a label, takeaway and task. For longer ones, prioritise tasks on the videos that introduce a new pattern or problem, and skip intros and recap videos.
-- **`tips`**: exactly three study tips specific to *this* playlist (`{"title", "text"}`), such as which pattern underlies a run of videos, which video is unusually long and can be sped up, or what to attempt before watching the solution. No generic advice.
+- **`tips`** supplies two short cards for “Before you start”. Use plain, friendly language and at most 30 words per card. Explain what the learner will build or learn, then give a concrete first step for this playlist. The template adds a third card explaining the tracker.
 - **`after`**: 1–3 next steps once the playlist is done (what to re-solve from scratch, which playlist comes next).
 - **`done`**: one line for when everything is ticked off.
 
@@ -69,9 +69,8 @@ In the same `phases.json`, add what turns a watch list into a study plan:
            "tasks": [["Combination Sum (LC 39)", 25]]}
   },
   "tips": [
-    {"title": "Draw the tree first", "text": "Before coding, draw the recursion tree for n = 3."},
-    {"title": "Pick / not-pick is the core", "text": "Videos 6–13 are one pattern in different clothes."},
-    {"title": "Try before the solution", "text": "For N-Queens and Sudoku, attempt it for 15 minutes first."}
+    {"title": "What you’ll learn", "text": "You’ll trace recursive calls, then use them to find subsequences and solve backtracking problems."},
+    {"title": "Where to start", "text": "Draw the calls for n = 3 before you write any code. Mark where each call returns."}
   ],
   "after": ["Re-solve Subsets II and N-Queens from a blank file a week later."],
   "done": "Re-solve the hardest problems from scratch, then start the DP playlist."
@@ -85,11 +84,17 @@ open <out-dir>/roadmap.html        # macOS; on Linux use xdg-open, on Windows st
 ```
 
 The script prints the plan length (video hours + practice hours → days). The page is one self-contained HTML file:
-- a header with the headline ("… in N days"), a phase bar where each phase's width matches the time it takes (with which days it falls on), a progress sentence (videos watched, tasks done, time left, today's day and finish date), and the next video with a Watch button
+- a header with the headline ("… in N days"), a phase bar where each phase's width matches the time it takes (with which days it falls on), a progress sentence (videos watched, tasks done, time left, today's day and finish date), and the next video scheduled for today or a completion message
 - a day-by-day plan: day cards packing videos and their practice into the daily hours (showing the days around today, with a button for all of them), with hours-per-day and speed controls that re-pack it live
-- the three study tips
+- a collapsed “Before you start” section above Phase overview that explains the roadmap and tracker
 - a section per phase with its goal and each video: checkbox, YouTube link, length, a Skip button (drops the video and its tasks from the plan), its takeaway, and task chips with a checkbox and editable minutes
 - ticks, skips, edited minutes and pace saved in that browser, so the file can simply be reopened later
+
+### Scheduling behavior
+
+Keep the calendar and day cards tied to the saved plan start date. Today advances at local midnight. Checking or unchecking a video or practice task updates progress and study history without changing assignments or the target date. A day completed early stays complete when its date arrives. “Set as today” shifts the entire schedule to align a chosen day with today.
+
+Skip excludes a video and its tasks, repacks the plan and may move the finish date earlier. Restore includes them again. An unchecked video stays pending after its date passes. Pace and practice-time edits also repack the plan. When updating an existing tracker, preserve its playlist ID, item numbering, task order and storage keys. If it lacks a saved start date, initially align today with the first unfinished video’s day.
 
 ### 6. Reply briefly
 Give the person the file path, the phase list (name + video count + hours), and the headline: "**N videos, H h of video + P h of practice → about D days at X h/day**". Mention that the tasks are suggestions they can edit or skip. Point them to the first video. Keep it short; the page is the deliverable.
