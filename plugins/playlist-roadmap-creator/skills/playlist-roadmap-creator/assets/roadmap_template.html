@@ -103,6 +103,7 @@ h1 .days-n{font-variant-numeric:tabular-nums;color:var(--pen)}
 .day li.w span{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--mut)}
 .day li em{font-style:normal;color:var(--mut);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .more{align-self:flex-end;min-height:50px;min-width:min(220px,100%);font-size:16px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);font-weight:700}
+#collapse-days{margin-top:10px}
 .more:hover{border-color:var(--ink)}
 .note{color:var(--mut);font-size:15px;margin:10px 0 0;max-width:90ch}
 
@@ -267,6 +268,7 @@ h1 .days-n{font-variant-numeric:tabular-nums;color:var(--pen)}
    <button class="more" id="more" type="button" aria-controls="days" aria-expanded="false" hidden></button>
   </div>
   <div class="days" id="days"></div>
+  <button class="more" type="button" id="collapse-days" aria-controls="days" hidden>Show days around today</button>
   <p class="note" id="note"></p>
  </div>
 </section>
@@ -505,7 +507,7 @@ function render(){calc();var A=all.filter(function(u){return !SK[u.id]});
  var start=0,end=N;if(!showAll&&N>9){start=Math.max(0,Math.min((today||1)-2,N-9));end=start+9}
  document.getElementById('days').innerHTML=days.slice(start,end).map(function(d,k){var i=start+k,done=d.u.every(function(u){return S[u.id]}),wd=d.u.filter(function(u){return S[u.id]}).reduce(function(a,u){return a+u.w},0);
   return '<article class="day'+(done?' done':'')+(i+1===today?' today':'')+'"><header><h3>'+(i+1===today?'<span class="mark">Today, day '+(i+1)+'</span>':'Day '+(i+1))+'</h3><span>'+fmt(d.t)+'</span></header><div class="fillbar" aria-hidden="true"><i style="width:'+Math.round(wd/d.t*100)+'%"></i></div><ul>'+d.u.map(function(u){return '<li class="'+(S[u.id]?'w':'')+'"><span>'+esc(u.short)+'</span><em>'+fmt(u.d/pace.s)+(u.pm?' + '+fmt(u.pm):'')+'</em></li>'}).join('')+'</ul>'+(i+1===today?'':'<button class="sk" data-set-day="'+(i+1)+'" aria-label="Set day '+(i+1)+' as today">Set as today</button>')+'</article>'}).join('');
- var more=document.getElementById('more');more.hidden=N<=9;more.setAttribute('aria-expanded',String(showAll));more.textContent=showAll?'Show days around today':'Show all '+N+' days';
+ var more=document.getElementById('more');more.hidden=N<=9;document.getElementById('collapse-days').hidden=!showAll||N<=9;more.setAttribute('aria-expanded',String(showAll));more.textContent=showAll?'Show days around today':'Show all '+N+' days';
 
  const nextBox=document.getElementById('next');
  if(nxt && session && !current){
@@ -522,6 +524,12 @@ document.addEventListener('change',function(e){var t=e.target,k=t.dataset.v||t.d
 document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.t)return;var n=parseInt(t.value,10);if(isNaN(n)||n<0||n>600){delete TM[t.dataset.t];t.value=t.dataset.def}else{TM[t.dataset.t]=n;t.value=n}saveTM();render()});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-sk]');if(!b)return;var k=b.dataset.sk;if(SK[k])delete SK[k];else SK[k]=1;saveSK();render()});
 document.getElementById('more').addEventListener('click',function(){showAll=!showAll;render()});
+document.getElementById('collapse-days').addEventListener('click',function(){
+ showAll=false;
+ render();
+ document.getElementById('more').focus({preventScroll:true});
+ document.getElementById('plan-h').scrollIntoView({block:'start',behavior:'instant'});
+});
 var hide=document.getElementById('hide');
 try{hide.checked=localStorage.getItem(KEY+'-hide')==='1'}catch(e){}
 var applyHide=function(){phEl.classList.toggle('hide',hide.checked)};
